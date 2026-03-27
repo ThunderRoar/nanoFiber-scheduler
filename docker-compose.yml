@@ -1,0 +1,4 @@
+services:
+  fiber-bench:
+    build: .
+    container_name: fiber-project
