@@ -1,0 +1,36 @@
+// x86-64 assembly code that is the core of the context switching mechanism. 
+// Unlike Pintos OS, where thread switching relied on hardware time interrupts
+// and kernel level context structures, this execs in the user space thus bypassing
+// OS overhead for max performance.
+
+.global switch_context
+.type switch_context, @function
+
+// void switch_context(void** old_sp, void* new_sp);
+// %rdi = old_sp, %rsi = new_sp
+
+switch_context:
+    // Save callee-saved registers to the current stack
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
+    pushq %r13
+    pushq %r14
+    pushq %r15
+
+    // Save the current stack pointer to the address provided in old_sp
+    movq %rsp, (%rdi)
+
+    // Load the new stack pointer
+    movq %rsi, %rsp
+
+    // Restore callee-saved registers from the new stack
+    popq %r15
+    popq %r14
+    popq %r13
+    popq %r12
+    popq %rbp
+    popq %rbx
+
+    // Return to the address at the top of the new stack
+    ret
