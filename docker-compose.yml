@@ -2,3 +2,6 @@ services:
   fiber-bench:
     build: .
     container_name: fiber-project
+    # Deliberately no cpus/cpuset limit: a CPU quota makes the kernel-side
+    # figures reflect cgroup throttling rather than context switch cost, which
+    # is the kind of inflated baseline this benchmark exists to avoid.
