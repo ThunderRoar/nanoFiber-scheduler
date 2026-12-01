@@ -61,7 +61,7 @@ runnable still runs a full scheduler pass internally. Row (2) is there to show
 the real floor: ~84 ns against ~186 ns.
 
 In CPU cycles rather than nanoseconds — which matters here, see below — the
-fiber switch is **~17–24 cycles** and the isolated kernel switch
+fiber switch is **~17–25 cycles** and the isolated kernel switch
 **~1,400–2,100**.
 
 ### How these numbers were checked
@@ -86,7 +86,7 @@ core, so the hypervisor moves you between fast and slow cores freely. The
 benchmark measures the actual clock each repetition, by timing a dependency
 chain that retires at exactly one cycle per iteration, and converts.
 
-Across runs the fiber switch landed between **17 and 24 cycles**. That range is
+Across runs the fiber switch landed between **17 and 25 cycles**. That range is
 the honest one — the clock probe is itself imperfect under virtualisation (one
 run reported a 6.7 GHz peak, which this CPU cannot reach, so that run's cycle
 counts came out correspondingly high). Seventeen or so cycles is at least
@@ -151,6 +151,14 @@ make test       # verify stack overflow protection
 ```bash
 docker compose run --rm --build fiber-bench
 ```
+
+The container runs the guard-page tests and then the benchmark. Every
+correctness check passes there, but the *timings* are noticeably worse and
+noisier — on Docker Desktop you're nested inside another VM, and the clock probe
+stops working: it reported peaks of 6–7 GHz on a 4.7 GHz chip, so the cycle
+column is meaningless under Docker. The ratios still came out at 81x / 128x /
+220x against the 85x / 123x / 213x measured natively, which is the useful part.
+**Run `make bench` directly on Linux for figures worth quoting.**
 
 The benchmark takes two CPU ids — one shared by the paired thread tests, one
 for a second core — and defaults to `2` and `4`. On a machine with fewer cores,
